@@ -52,10 +52,10 @@ Run a quick production header and TLS certificate expiration sanity check before
 
 ```bash
 # 1. Verify production security headers
-curl -sI https://hristov.dev | grep -iE 'content-security-policy|x-frame-options|x-content-type-options|referrer-policy'
+curl -sI https://xapu.dev | grep -iE 'content-security-policy|x-frame-options|x-content-type-options|referrer-policy'
 
 # 2. Check TLS certificate expiration date (make sure it doesn't expire over the break!)
-echo | openssl s_client -servername hristov.dev -connect hristov.dev:443 2>/dev/null \
+echo | openssl s_client -servername xapu.dev -connect xapu.dev:443 2>/dev/null \
   | openssl x509 -noout -dates
 ```
 

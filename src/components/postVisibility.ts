@@ -10,7 +10,7 @@ export function isPostPublished(post: CollectionEntry<'blog'>): boolean {
   }
   const enforceDateGate =
     typeof process !== 'undefined' && process.env?.ENFORCE_PUBDATE_GATE === 'true';
-  if (enforceDateGate && post.data.adventDay !== 1) {
+  if (enforceDateGate && post.data.adventDay !== 0 && post.data.adventDay !== 1) {
     return post.data.pubDate.valueOf() <= Date.now();
   }
   return true;

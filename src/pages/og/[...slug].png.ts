@@ -18,8 +18,10 @@ export const GET: APIRoute = async ({ props }) => {
 
   const badge =
     series === 'advent-2026'
-      ? `2026 DEVSEC ADVENT • DAY ${String(adventDay ?? 1).padStart(2, '0')}/24`
-      : 'HRISTOV.DEV • TECHNICAL ARTICLE';
+      ? adventDay === 0
+        ? '2026 DEVSEC ADVENT • DAY 00 (ZERO-DAY)'
+        : `2026 DEVSEC ADVENT • DAY ${String(adventDay ?? 1).padStart(2, '0')}/24`
+      : 'XAPU.DEV • TECHNICAL ARTICLE';
 
   const dateStr = `${formatDate(pubDate)} • ${getReadingTime(post.body)}`;
 

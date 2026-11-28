@@ -26,10 +26,10 @@ const topTags = Object.keys(tagCounts)
 >
   <header class="border-b border-border pb-8">
     <p class="font-mono text-xs uppercase tracking-wider text-accent">Archive</p>
-    <h1 class="mt-2 text-3xl font-bold tracking-tight text-gray-100 sm:text-4xl">
+    <h1 class="mt-2 text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl">
       All Technical Posts
     </h1>
-    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-gray-400 sm:text-base">
+    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-gray-600 dark:text-gray-400 sm:text-base">
       Deep dives into frontend architecture, browser security headers, supply-chain hardening, and
       engineering leadership.
     </p>
@@ -37,7 +37,7 @@ const topTags = Object.keys(tagCounts)
     {
       topTags.length > 0 && (
         <div class="mt-6">
-          <p class="mb-2.5 font-mono text-xs text-gray-400">Filter by top topics:</p>
+          <p class="mb-2.5 font-mono text-xs text-gray-600 dark:text-gray-400">Filter by top topics:</p>
           <div class="flex flex-wrap gap-2">
             <a
               href="/blog"
@@ -48,7 +48,7 @@ const topTags = Object.keys(tagCounts)
             {topTags.map((tag) => (
               <a
                 href={`/tags/${tag}`}
-                class="rounded border border-border bg-surface px-2.5 py-1 font-mono text-xs text-gray-300 transition-colors hover:border-accent/50 hover:text-accent"
+                class="rounded border border-border bg-surface px-2.5 py-1 font-mono text-xs text-gray-700 transition-colors hover:border-accent/50 hover:text-accent dark:text-gray-300"
               >
                 #{tag} ({tagCounts[tag]})
               </a>

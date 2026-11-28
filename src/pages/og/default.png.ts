@@ -6,9 +6,9 @@ export const GET: APIRoute = async () => {
     title: 'Hristiyan Hristov — JS Team Lead & Security-Minded Architect',
     subtitle:
       'Resilient frontend architecture, browser security headers, supply-chain defense, and the 24-Day 2026 DevSec Advent Calendar.',
-    badge: 'HRISTOV.DEV • PORTFOLIO & TECHNICAL BLOG',
+    badge: 'XAPU.DEV • PORTFOLIO & TECHNICAL BLOG',
     tags: ['security', 'javascript', 'architecture', 'advent-2026'],
-    dateStr: 'hristov.dev',
+    dateStr: 'xapu.dev',
   });
 
   return new Response(png, {

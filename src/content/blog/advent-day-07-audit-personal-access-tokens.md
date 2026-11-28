@@ -9,24 +9,26 @@ draft: true
 socialSummary: |
   Be honest: how many active GitHub PATs, old API keys, or "temporary" test credentials are sitting forgotten in your account or side projects right now?
 
-  Cursor's Nov 2026 post-mortem showed how a single stolen vendor key unlocked unredacted credentials from 2025 logs.
+  In Nov 2026, Cursor's post-mortem showed how a stolen vendor storage key exposed 2025 traces containing unredacted tokens, letting attackers pivot straight into internal SaaS tools.
 
   Day 07/24 of the 2026 DevSec Advent Calendar: auditing forgotten PATs and enforcing short-lived, repo-scoped tokens.
 ---
 
-Be honest: how many active GitHub Personal Access Tokens (PATs), GitLab project tokens, or "temporary" test API keys are sitting forgotten in your account settings or old side projects right now?
+Be honest: how many active GitHub Personal Access Tokens (PATs), GitLab access tokens, or "temporary" test API keys are sitting forgotten in your account settings or old side projects right now?
 
-For years, the path of least resistance when setting up a CLI tool or quick automation script was generating a **Classic GitHub PAT** with the `repo` scope checked and expiration set to *"No expiration"*.
+For years, the fastest way to unblock a CLI tool, local script, or CI job was generating a **Classic GitHub PAT** with the `repo` checkbox ticked and expiration set to *"No expiration"*. Most developers create them in 30 seconds and never look at them again.
 
-> **Real-World Receipt (Nov 2026):** The Cursor / Fireworks AI post-mortem showed how a single compromised third-party vendor credential unlocked unredacted tokens sitting in historical 2025 logs, turning forgotten, still-active tokens into a lateral movement highway.
+> **Real-World Receipt (Oct–Nov 2026):** In its November 13, 2026 security post-mortem, **Cursor** detailed how attackers breached model provider **Fireworks AI**, stole a read-only storage key Cursor had issued to Fireworks, and pulled historical 2025 coding-agent traces (from sessions with Privacy Mode off). Unredacted API credentials sitting inside those 2025 traces enabled lateral movement into Cursor's internal SaaS tools and ultimately the injection of trojanized `anthropic.claude-code` (`2.1.312` and `2.1.313`) builds into the Cursor extension marketplace cache for ~11 hours on October 29, 2026. The lesson hits twice: stop leaking secrets into prompts and logs ([Day 10](/blog/advent-day-10-secrets-in-docs-and-prompts)), and make sure a token from last year is already dead today.
 
 ---
 
 ## Why Classic PATs Are a Lateral Movement Goldmine
 
-A classic GitHub PAT with `repo` scope grants read and write access to **every single private and public repository your user account can access**, across your personal namespace and every organization that has not explicitly blocked classic tokens.
+A classic GitHub PAT with the `repo` scope grants full read and write access to **every single private and public repository your user account can touch**, across your personal namespace and every organization that has not explicitly blocked classic tokens. Add `workflow` scope, and anyone holding that token can edit `.github/workflows/*.yml` to dump your production CI secrets.
 
-If that token was pasted into a debug log, a retired CI runner ([Day 11](/blog/advent-day-11-ci-oidc-over-static-keys)), or an old `.bash_history` file in 2024 and never revoked, it is still a live master key today.
+Even on GitLab, where creating non-expiring personal tokens was removed in **GitLab 16.0**, the default expiration is still **365 days** (and up to 400 days since GitLab 17.6). A full-year personal token pasted into a debug log, a retired CI runner ([Day 11](/blog/advent-day-11-ci-oidc-over-static-keys)), or an old `.zsh_history` file still gives an attacker months of unattended access.
+
+> **Human Tokens Do Not Belong in Shared Automation:** Never drop a personal PAT into a team CI pipeline, Docker build arg, or cron server. When you rotate it or leave the team, builds break; when it leaks, the attacker inherits your entire personal and org identity. Use **OIDC federation** ([Day 11](/blog/advent-day-11-ci-oidc-over-static-keys)), **GitHub Apps**, or **GitLab Project/Group Access Tokens** instead.
 
 ---
 
@@ -34,50 +36,78 @@ If that token was pasted into a debug log, a retired CI runner ([Day 11](/blog/a
 
 ### 1. Audit and Revoke Today
 
-Visit your active token dashboards right now and revoke every token you cannot immediately map to an active, locked-down workload:
+Open your active token dashboards right now and revoke every entry you cannot map to an active, locked-down workload:
 
-- **GitHub:** `Settings -> Developer settings -> Personal access tokens` (check both *Tokens (classic)* and *Fine-grained tokens*, plus *Authorized OAuth Apps*).
-- **GitLab:** `User Settings -> Access Tokens` and `Applications`.
+- **GitHub:** `Settings -> Developer settings -> Personal access tokens` (check both **Tokens (classic)** and **Fine-grained tokens**), then also inspect `Settings -> Applications -> Authorized OAuth Apps` and `Settings -> SSH and GPG keys`.
+- **GitLab:** `User Settings -> Access Tokens` (check active personal tokens and last-used timestamps), plus `Applications` and `SSH Keys`.
 
-### 2. Enforce Fine-Grained, Repo-Scoped Tokens Only
+If a token shows *"Never used"* or has not been used in 60+ days, delete it. You can always mint a scoped replacement in 20 seconds if something legitimately breaks.
 
-When creating a token for local automation, never use Classic PATs. Always use **Fine-Grained Personal Access Tokens** restricted to:
+### 2. Switch Strictly to Fine-Grained or Project-Scoped Tokens
 
-1. **Single repository access** (`Only select repositories`) instead of `All repositories`.
-2. **Minimum required permissions** (for example, `Contents: Read-only` instead of `Read and write`).
-3. **Short mandatory expiration** (7 to 30 days max).
+When you genuinely need a token for local tooling or a single repository workflow, avoid user-wide tokens altogether:
 
-### 3. Block Classic PATs at the Organization Level
+- **On GitHub (Fine-Grained PATs):**
+  1. Restrict repository access to **Only select repositories** instead of *All repositories*.
+  2. Grant the **minimum permission** needed (for example, `Contents: Read-only` instead of `Read and write`, and never grant `Workflows` unless required).
+  3. Set a **short expiration** (7 to 30 days max).
+- **On GitLab (Project / Group Access Tokens):**
+  1. Scope automation to a **Project Access Token** (single repo) rather than your personal account token.
+  2. Assign the lowest role that works (such as `Reporter` for read-only pulls, not `Maintainer`) and only the exact scopes required (`read_repository`, `read_registry`).
+  3. Override the 365-day default down to **30–90 days** and calendar-schedule rotation (GitLab tokens expire at midnight UTC and cannot be extended in place).
 
-If you lead an engineering team or manage a GitHub Organization, go to `Organization Settings -> Personal access tokens -> Settings` and:
+### 3. Enforce Token Policies at the Organization Level
 
-- Restrict access via **Classic personal access tokens**.
-- Require administrator approval for Fine-Grained PATs targeting organization repositories.
-- Enforce a maximum token lifetime policy (for example, 30 days).
+Personal discipline does not scale across a 20-person engineering org. Lock it down centrally:
+
+- **GitHub Organization** (`Organization Settings -> Personal access tokens -> Settings`):
+  - Under **Tokens (classic)**: restrict access via classic personal access tokens so broad `repo` tokens cannot touch organization repositories.
+  - Under **Fine-grained tokens**: require administrator approval before a member's token can access private organization resources.
+  - Enable **Set maximum lifetimes for personal access tokens** (for example, 30 or 90 days) across both tabs.
+- **GitLab (Self-Managed / Dedicated):**
+  - Under `Admin Area -> Settings -> General -> Account and limit`, enforce an instance-wide maximum lifetime for personal, project, and group access tokens rather than relying on the 365-day default.
+
+---
+
+## Three Real-World Token Hygiene Traps
+
+1. **GitHub Org Policies Block Requests, Not the Token Itself:** When an organization restricts classic PATs or enforces a 30-day maximum lifetime, GitHub rejects API calls from non-compliant tokens targeting **that organization's** repositories. It does **not** revoke the token. That classic PAT remains completely valid against personal repos and any other organization without a policy until the user deletes it.
+2. **OAuth Apps and Forgotten SSH Keys Bypass Your PAT Audit:** Teams often purge classic PATs while leaving 15 third-party **Authorized OAuth Apps** connected from 2022–2024 (many holding full `repo` scope) and unencrypted SSH keys from old laptops still authorized on their account. Audit OAuth apps and SSH keys in the same pass.
+3. **Plaintext Credential Helpers Silently Persist Tokens on Disk:** Running `git config --global credential.helper store` saves your GitHub or GitLab PAT in plain text inside `~/.git-credentials` forever. Any trojanized IDE extension ([Day 09](/blog/advent-day-09-ide-extensions-mcp-security)) or `postinstall` script ([Day 14](/blog/advent-day-14-npm-lifecycle-scripts)) can read `~/.git-credentials`, `~/.netrc`, and `~/.npmrc` in one `fs.readFileSync()` call. Switch to an OS keychain helper (`osxkeychain` on macOS, `manager` / Git Credential Manager, or `libsecret` on Linux) or `gh auth login`.
 
 ---
 
 ## Verify It in 60 Seconds
 
-Check your active local CLI scopes and hunt for forgotten plaintext Git/npm credentials sitting on your workstation:
+Audit your local Git credential helpers, inspect GitHub CLI scopes, and check for plaintext token files or leaked prefixes in shell history (using `-c` so raw secrets are never echoed back to your terminal):
 
 ```bash
 # 1. Inspect which scopes your current GitHub CLI token holds
 gh auth status
 
-# 2. Check for plaintext credentials stored on disk
-ls -la ~/.git-credentials ~/.netrc ~/.npmrc 2>/dev/null
+# 2. Check if Git is storing credentials in plaintext ("store" is a red flag)
+git config --show-origin --get-all credential.helper
+
+# 3. Check for common plaintext credential files on disk
+ls -la ~/.git-credentials ~/.netrc ~/.npmrc ~/.config/gh/hosts.yml 2>/dev/null
+
+# 4. Count (without printing) any GitHub/GitLab PAT prefixes in shell history
+grep -E -c '(ghp_|github_pat_|gho_|glpat-)[A-Za-z0-9_-]{10,}' ~/.zsh_history ~/.bash_history 2>/dev/null
 ```
 
-If you find old tokens in shell history or repos, revoke them first. Then scan your repositories with [Day 12's Git history scanner](/blog/advent-day-12-git-history-secret-scanning).
+If any count in step 4 is greater than `0`, or if you find tokens inside `~/.git-credentials` or `.npmrc`, **revoke those tokens in GitHub/GitLab first**, remove the local plaintext entries, and then scan your repositories with [Day 12's Git history scanner](/blog/advent-day-12-git-history-secret-scanning).
 
 ### Key Takeaway for Day 07
 
-A leaked log from last year should not contain a working token today. Audit your GitHub/GitLab tokens right now, delete every "temporary" token, and enforce short-lived, repository-scoped fine-grained tokens.
+A leaked log, prompt trace, or old laptop from last year should never contain a working token today. Audit your GitHub and GitLab PATs, OAuth apps, and local credential files right now, revoke every forgotten credential, and enforce short-lived, repository-scoped tokens across your organization.
 
 ---
 
 ## References
 
-- [GitHub Docs: Managing Personal Access Tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
+### Documentation
+- [GitHub Docs: Managing Your Personal Access Tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
 - [GitLab Docs: Personal Access Tokens](https://docs.gitlab.com/user/profile/personal_access_tokens/)
+
+### Real-World Incident
+- [Cursor Blog: An Update on Our Recent Security Incident (Nov 13, 2026)](https://cursor.com/blog/security-incident-update) — Post-mortem detailing how a stolen Fireworks AI vendor key exposed 2025 non-Privacy Mode agent traces containing unredacted API credentials, enabling lateral movement into internal SaaS tools and the October 29, 2026 marketplace cache poisoning.

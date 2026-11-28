@@ -50,7 +50,9 @@ const SENSITIVE_PATH_PREFIXES = [
   '/settings/tokens',
 ] as const;
 
-export function isSensitiveRoute(pathname: string): boolean {
+export function isSensitiveRoute(target: string): boolean {
+  // Normalize query strings, hashes, and casing so /checkout?plan=pro still matches
+  const pathname = new URL(target, window.location.origin).pathname.toLowerCase();
   return SENSITIVE_PATH_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
@@ -78,24 +80,63 @@ export function navigateSafely(targetPath: string, spaNavigate: (path: string) =
 }
 ```
 
-> **Important:** Simply skipping script injection on `/checkout` only works on direct page loads. If a user navigates from `/` to `/checkout` via client-side routing, any script loaded on `/` is *still* running in memory. Use `window.location.assign()` (or a separate subdomain) plus a stricter server-side CSP header (`script-src 'self'`) on those routes.
+> **Important:** Simply skipping script injection on `/checkout` only works on direct page loads. If a user navigates from `/` to `/checkout` via client-side routing, any script loaded on `/` is *still* running in memory. Use `window.location.assign()` (or standard `<a href>` links / a separate subdomain) plus a stricter server-side CSP header (`script-src 'self'`) on those routes:
+
+```nginx
+# Enforce a zero-third-party script policy on sensitive routes
+location ~* ^/(login|register|reset-password|checkout|billing|settings)(/|$) {
+    # Fallback for any unlisted fetch directive: same-origin only
+    set $csp_default "default-src 'self';";
+    # Block all marketing/analytics scripts (only add a payment SDK like https://js.stripe.com on /checkout if using embedded Elements)
+    set $csp_script  "script-src 'self';";
+    # Restrict fetch(), XHR, sendBeacon(), and WebSocket calls to same-origin APIs only
+    set $csp_connect "connect-src 'self';";
+    # Allow processor iframes only on routes that embed them (or 'none' when using full-page hosted checkout)
+    set $csp_frame   "frame-src 'none';";
+    # Disable plugins, lock <base> and form submissions, and prevent clickjacking
+    set $csp_hardening "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;";
+
+    add_header Content-Security-Policy "${csp_default} ${csp_script} ${csp_connect} ${csp_frame} ${csp_hardening}" always;
+    # Re-declare companion headers here because Nginx stops inheriting server-level add_header in nested locations
+    add_header X-Frame-Options "DENY" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    try_files $uri /index.html;
+}
+```
 
 ---
 
-## Defense Pattern 2: Hosted Payment & Auth Iframes
+## Defense Pattern 2: Hosted Payment Iframes & Dedicated Checkout/Auth Origins
 
-For payment card collection (PCI-DSS v4.0 requirements 6.4.3 and 11.6.1), never render raw `<input>` fields for card numbers or CVVs in your own DOM. Use cross-origin hosted fields (such as Stripe Elements or Adyen Drop-in), where each input lives inside an isolated cross-origin `<iframe>` protected by the browser's **Same-Origin Policy (SOP)**.
+For payment card collection (PCI-DSS v4.0 requirements 6.4.3 and 11.6.1), never render raw `<input>` fields for card numbers or CVVs in your own DOM:
+
+- **Hosted payment iframes:** Use a processor-hosted widget where the entire payment form (such as **Stripe Payment Element** or **Adyen Drop-in**) or each individual sensitive card field (such as **Braintree Hosted Fields** or Stripe's split Card Elements) lives inside an isolated cross-origin `<iframe>` protected by the browser's **Same-Origin Policy (SOP)**.
+- **Full-page hosted checkout (strongest):** Redirecting to a processor-hosted checkout page (like Stripe Checkout) removes your parent DOM from the payment flow completely.
+- **Dedicated auth origins (not iframes):** Avoid embedding login forms inside third-party iframes—they break password managers and conflict with `frame-ancestors 'none'`. Instead, isolate authentication on a dedicated origin (such as `auth.example.com` via OAuth 2.0 / OIDC redirect) with zero marketing tags.
+- **Common misconception — Web Components / closed Shadow DOM are NOT a security boundary:** Even `attachShadow({ mode: 'closed' })` runs in the same JavaScript origin/realm as every third-party script on the page. An attacker can still monkey-patch `Element.prototype.attachShadow` or `window.fetch`, or listen to global `keydown`/`input` events (`composed: true`) to log every keystroke. You can wrap a **cross-origin `<iframe>`** inside a Web Component for clean UI encapsulation, and if you host your own payment iframe, serve it from a **separate origin** (e.g., `https://pay.example.com`) with its own strict CSP (`script-src 'self'`, `connect-src 'self'`, and `frame-ancestors https://app.example.com`)—never from the same origin.
+
+> **Why Pattern 1 Still Matters With Iframes:** Same-Origin Policy stops a compromised script on your `/checkout` page from reading *inside* a Stripe or Adyen iframe—**but** it cannot stop that script from hiding the legitimate iframe and overlaying a fake card form on top of it. That is why PCI-DSS v4.0 (6.4.3 and 11.6.1) still requires controlling scripts on the parent page embedding payment iframes.
 
 ---
 
 ## Verify It in 60 Seconds
 
-Open your `/login` and `/checkout` routes in an incognito tab (both via direct navigation and after clicking through from `/`) and run this in DevTools Console to list every external script executing on the page:
+Open your `/login` and `/checkout` routes in an incognito tab (both via direct navigation and after clicking through from `/`) and run this in DevTools Console. Checking `performance.getEntriesByType('resource')` alongside `document.scripts` catches dynamically injected scripts even if they remove their `<script>` tag from the DOM after executing:
 
 ```javascript
-[...document.scripts]
-  .map((s) => s.src)
-  .filter((src) => src && new URL(src).origin !== window.location.origin);
+const domScripts = [...document.scripts].map((s) => s.src);
+const loadedScripts = performance
+  .getEntriesByType('resource')
+  .filter((entry) => entry.initiatorType === 'script')
+  .map((entry) => entry.name);
+
+const externalScripts = [...new Set([...domScripts, ...loadedScripts])].filter(
+  (src) => src && new URL(src, window.location.origin).origin !== window.location.origin
+);
+
+console.log(externalScripts);
 // Expected output on /login, /checkout, /billing: []
 ```
 
@@ -107,5 +148,10 @@ Audit where your tag manager and third-party SDKs execute today. Strip all non-e
 
 ## References
 
+### Documentation
 - [MDN: Same-Origin Policy](https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy)
-- [PCI Security Standards Council: PCI DSS v4.0 Client-Side Script Requirements (6.4.3 & 11.6.1)](https://www.pcisecuritystandards.org/)
+- [PCI Security Standards Council: Payment Page Security and Preventing E-Skimming (PCI DSS v4.x 6.4.3 & 11.6.1)](https://blog.pcisecuritystandards.org/new-information-supplement-payment-page-security-and-preventing-e-skimming)
+
+### Real-World Incidents
+- [Report URI: World's Largest Brands Infected With Malware via Optimizely (Nov 2026)](https://blog.report-uri.com/worlds-largest-brands-infected-with-malware-via-optimizely/) — Compromised A/B testing snippets executing across trusted customer pages.
+- [BleepingComputer: Ticketmaster Announces Data Breach Affecting 5% of All Users (Jun 2018)](https://www.bleepingcomputer.com/news/security/ticketmaster-announces-data-breach-affecting-5percent-of-all-users/) — A compromised third-party customer support chatbot (Inbenta) running directly on Ticketmaster's payment page skimmed customer card details (resulting in a £1.25M UK ICO fine).

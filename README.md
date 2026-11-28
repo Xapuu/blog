@@ -30,6 +30,6 @@ npm run preview
 ## Container Build & Run
 
 ```bash
-docker build -t hristov-dev-blog .
-docker run --rm -p 8080:80 hristov-dev-blog
+docker build -t xapu-dev-blog .
+docker run --rm -p 8080:80 xapu-dev-blog
 ```

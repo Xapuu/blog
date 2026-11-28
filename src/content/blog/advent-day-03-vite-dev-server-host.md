@@ -24,10 +24,12 @@ Developers add `--host` (which binds the dev server to `0.0.0.0`, all network in
 
 ## The Two Threat Vectors of `0.0.0.0` Dev Servers
 
-When your local development server listens on `0.0.0.0:5173` (or `0.0.0.0:3000` / `0.0.0.0:4200`), you are exposed in two ways:
+Working from a coffee shop, hotel lobby, conference hall, or shared co-working space is normal engineering life today. You open your laptop, join the Wi-Fi, run `docker compose up` or `npm run dev`, and start shipping features.
 
-1. **Untrusted Local Networks (Coffee Shops, Conferences, Co-Working Wi-Fi):** Any device on the same LAN subnet can scan port `5173` and send HTTP requests directly to your dev server to read source code, steal `.env` files, or trigger dev-bundler RCE on your laptop.
-2. **Drive-By Browser Pivot / DNS Rebinding:** Even on a home network behind NAT, malicious websites or ads open in another browser tab can probe local ports or use DNS rebinding if `server.allowedHosts` and CORS are not strictly locked down.
+When that dev server listens on `0.0.0.0:5173` (or `0.0.0.0:3000` / `0.0.0.0:4200`), you are exposed in two ways:
+
+1. **Coffee Shop & Co-Working LAN Attacks:** On any shared Wi-Fi network without strict AP client isolation (common in independent cafés, hotels, conferences, and shared offices), another laptop on the same subnet only needs a 5-second `nmap` scan to spot open dev ports. From there, exploiting an unpatched dev server does not even require a heavy exploit framework: a single crafted `curl` request or an off-the-shelf `nuclei` template is enough. If you run Vite inside Docker with `-p 5173:5173`, an attacker can land inside the container and read `process.env` plus any bind-mounted repo secrets (`.env`, local API keys, `.git`). If you run `vite --host` directly on your laptop (where macOS's firewall is off by default), they get access to your host user account (`~/.ssh`, `~/.aws/credentials`, `~/.npmrc`).
+2. **Drive-By Browser Pivot & DNS Rebinding:** Even at home behind NAT, your browser sits inside your local network and can act as a bridge to `127.0.0.1:5173`. If `server.cors: true` is enabled, a malicious site or ad open in another tab can `fetch()` your local dev server and read the response directly. Even with CORS disabled, an attacker can use **DNS rebinding**: their domain (`evil.example`) first resolves to their own server to load malicious JavaScript, then switches its DNS record seconds later to `127.0.0.1`. Because the page origin never changes, the browser treats follow-up requests to your local Vite server as same-origin and bypasses CORS completely. Vite blocks this by checking the HTTP `Host` header (which still reads `evil.example:5173`), unless someone silences a tunnel or Docker warning by setting `allowedHosts: true`, which turns off that guard for every domain.
 
 ---
 
@@ -35,7 +37,7 @@ When your local development server listens on `0.0.0.0:5173` (or `0.0.0.0:3000` 
 
 ### 1. Never Commit `--host` or `host: true` in `vite.config.ts`
 
-Keep Vite bound strictly to loopback (`127.0.0.1` / `localhost`) by default, and upgrade to patched Vite versions (`>=8.3.7`, `>=8.2.5`, `>=8.1.7`, `>=7.3.8`, `>=6.4.6`). Also verify nested transitive copies as covered in [Day 15](/blog/advent-day-15-transitive-dependencies):
+Keep Vite bound strictly to loopback (`127.0.0.1` / `localhost`) by default, and upgrade to patched Vite versions (`>=8.3.7`, `>=8.2.5`, `>=8.1.7`, `>=7.3.8`, `>=6.4.6`; Vite `4.x`/`5.x` are also affected and EOL, and `vite-plus` is patched in `>=1.5.1`).<!-- TODO: uncomment once Day 15 is live: Also verify nested transitive copies as covered in [Day 15](/blog/advent-day-15-transitive-dependencies). -->
 
 ```typescript
 // vite.config.ts
@@ -47,6 +49,10 @@ export default defineConfig({
     host: '127.0.0.1',
     port: 5173,
     strictPort: true,
+    // Keep Vite's default DNS-rebinding & CORS guards intact:
+    // NEVER set allowedHosts: true or cors: true to silence proxy/tunnel errors
+    allowedHosts: [],
+    cors: false,
     // Restrict filesystem serving strictly to workspace root
     fs: {
       strict: true,
@@ -74,6 +80,16 @@ services:
       - "127.0.0.1:5173:5173"
 ```
 
+> **Linux Firewall Gotcha (Docker vs. UFW):** Don't assume `ufw deny 5173` protects you. By default, Docker inserts its own `iptables`/`nftables` NAT rules ahead of UFW's `INPUT` chain, so `"5173:5173"` silently exposes your dev server to the entire LAN even with UFW enabled. Always prefix local dev ports with `127.0.0.1:`.
+
+### 3. Safe Alternatives for Phone & Cross-Device Previews
+
+If you genuinely need to preview a local dev server on a phone or another machine, avoid committing `--host`:
+
+- **Android via USB:** Run `adb reverse tcp:5173 tcp:5173`, then open `http://localhost:5173` on the phone while Vite stays bound to `127.0.0.1`.
+- **Private VPN interface:** Bind Vite to your private Tailscale or WireGuard IP (e.g., `vite --host 100.x.y.z`) instead of `0.0.0.0`, so only your own authenticated devices can reach it.
+- **One-off CLI flag on trusted networks only:** If you must test over a trusted home LAN, pass `--host` on the command line for that single session and never commit it to `package.json` or `vite.config.ts`.
+
 ---
 
 ## Verify It in 60 Seconds
@@ -98,5 +114,10 @@ Dev bundlers prioritize fast Hot Module Replacement (HMR) and source transformat
 
 ## References
 
-- [Vite Security Advisory: GHSA-p4f5-76q4-ffq7](https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7)
-- [Vite Server Options (`server.host` & `server.fs`)](https://vite.dev/config/server-options.html)
+### Documentation
+- [Vite Server Options (`server.host`, `server.allowedHosts`, & `server.fs`)](https://vite.dev/config/server-options.html)
+
+### Real-World Advisories & Incidents
+- [Vite Security Advisory: GHSA-p4f5-76q4-ffq7 (Nov 2026)](https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7) — Critical (CVSS 9.1) arbitrary file read and RCE in Vite dev server virtual modules when exposed to the network.
+- [Vite Security Advisory: CVE-2025-30208 / GHSA-x574-m823-4x7w (Mar 2025)](https://github.com/vitejs/vite/security/advisories/GHSA-x574-m823-4x7w) — `server.fs.deny` bypass allowing arbitrary file read via `?raw??` on network-exposed Vite dev servers.
+- [Oligo Security: 0.0.0.0 Day — Exploiting Localhost APIs From the Browser (Aug 2024)](https://www.oligo.security/blog/0-0-0-0-day-exploiting-localhost-apis-from-the-browser) — Cross-browser vulnerability allowing malicious websites to pivot into local dev servers and achieve RCE on developer machines.

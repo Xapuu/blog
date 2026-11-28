@@ -12,7 +12,7 @@ export async function GET(context: APIContext) {
     title: 'Hristiyan Hristov — Technical Blog & DevSec Advent',
     description:
       'Articles on JavaScript architecture, frontend engineering, and application security by Hristiyan Hristov.',
-    site: context.site ?? 'https://hristov.dev',
+    site: context.site ?? 'https://xapu.dev',
     items: posts.map((post) => ({
       title: post.data.title,
       pubDate: post.data.pubDate,

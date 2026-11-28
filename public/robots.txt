@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://hristov.dev/sitemap-index.xml
+Sitemap: https://xapu.dev/sitemap-index.xml

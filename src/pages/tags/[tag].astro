@@ -54,23 +54,23 @@ const { tag, posts, allTags, totalPostsCount } = Astro.props;
   description={`Articles tagged with #${tag} by Hristiyan Hristov.`}
 >
   <header class="border-b border-border pb-8">
-    <div class="flex items-center gap-2 font-mono text-xs text-gray-400">
+    <div class="flex items-center gap-2 font-mono text-xs text-gray-600 dark:text-gray-400">
       <a href="/blog" class="transition-colors hover:text-accent">&larr; All Posts</a>
       <span>/</span>
       <span class="text-accent">#{tag}</span>
     </div>
 
-    <h1 class="mt-3 text-3xl font-bold tracking-tight text-gray-100 sm:text-4xl">
+    <h1 class="mt-3 text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl">
       Topic: <span class="font-mono text-accent">#{tag}</span>
     </h1>
-    <p class="mt-2 font-mono text-xs text-gray-400">
+    <p class="mt-2 font-mono text-xs text-gray-600 dark:text-gray-400">
       Showing {posts.length} {posts.length === 1 ? 'article' : 'articles'} tagged with #{tag}
     </p>
 
     <div class="mt-6 flex flex-wrap gap-2">
       <a
         href="/blog"
-        class="rounded border border-border bg-surface px-2.5 py-1 font-mono text-xs text-gray-300 transition-colors hover:border-accent/50 hover:text-accent"
+        class="rounded border border-border bg-surface px-2.5 py-1 font-mono text-xs text-gray-700 transition-colors hover:border-accent/50 hover:text-accent dark:text-gray-300"
       >
         All ({totalPostsCount})
       </a>
@@ -82,7 +82,7 @@ const { tag, posts, allTags, totalPostsCount } = Astro.props;
               'rounded border px-2.5 py-1 font-mono text-xs transition-colors',
               t === tag
                 ? 'border-accent bg-emerald-500/10 font-medium text-accent'
-                : 'border-border bg-surface text-gray-300 hover:border-accent/50 hover:text-accent',
+                : 'border-border bg-surface text-gray-700 hover:border-accent/50 hover:text-accent dark:text-gray-300',
             ]}
           >
             #{t}

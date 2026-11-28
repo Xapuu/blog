@@ -64,7 +64,7 @@ export async function renderSafePdf(htmlContent: string): Promise<Buffer> {
         return route.continue();
       }
       const parsed = new URL(rawUrl);
-      if (parsed.protocol === 'https:' && parsed.origin === 'https://assets.hristov.dev') {
+      if (parsed.protocol === 'https:' && parsed.origin === 'https://assets.xapu.dev') {
         return route.continue();
       }
       return route.abort('blockedbyclient');

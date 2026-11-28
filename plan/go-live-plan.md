@@ -87,8 +87,8 @@ If deploying to Cloudflare Pages, connect your GitHub/GitLab repository (`Build 
 ## Part 3: Go-Live Checklist
 
 - [ ] **1. Finalize Production Domain**
-  - [ ] Confirm custom domain (e.g., `https://hristov.dev` or your chosen domain).
-  - [ ] Update `site` in `astro.config.mjs` and `Sitemap:` URL in `public/robots.txt` if different from `https://hristov.dev`.
+  - [ ] Confirm custom domain (e.g., `https://xapu.dev` or your chosen domain).
+  - [ ] Update `site` in `astro.config.mjs` and `Sitemap:` URL in `public/robots.txt` if different from `https://xapu.dev`.
 - [ ] **2. Choose & Connect Hosting**
   - [ ] Initialize Firebase Hosting (`firebase init hosting`) **or** connect repo to Cloudflare Pages.
   - [ ] Connect custom domain DNS (`A` / `CNAME` records) and verify automatic SSL certificate provisioning.

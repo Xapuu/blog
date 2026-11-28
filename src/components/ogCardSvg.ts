@@ -44,7 +44,7 @@ export async function renderOgCardPng(options: OgCardOptions): Promise<ArrayBuff
     subtitle,
     badge = 'FRONTEND ARCHITECTURE & APPLICATION SECURITY',
     tags = [],
-    dateStr = 'hristov.dev',
+    dateStr = 'xapu.dev',
   } = options;
 
   const titleLines = wrapText(title, 36, 3);

@@ -9,6 +9,8 @@ COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts && npm rebuild esbuild sharp
 
 COPY . .
+ARG PUBLIC_GA_MEASUREMENT_ID
+ENV PUBLIC_GA_MEASUREMENT_ID=$PUBLIC_GA_MEASUREMENT_ID
 RUN npm run build
 
 # Stage 2: Serve static assets with unprivileged nginx:alpine (Day 17 non-root UID 101)

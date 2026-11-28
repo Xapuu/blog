@@ -56,8 +56,16 @@ export function setHardenedSessionCookie(res: Response, sessionToken: string): v
 
 ### `SameSite=Lax` vs. `SameSite=Strict` in Production
 
-- **`SameSite=Strict`** blocks cookies on *all* cross-site navigations. Clicking a link to `https://app.example.com/tickets/42` from Slack, Jira, or an email drops the user back on `/login`.
-- **`SameSite=Lax`** preserves top-level `GET` navigation links while blocking cross-site `POST`/`PUT`/`DELETE` form submissions. Pair `SameSite=Lax` with a CSRF token or `Sec-Fetch-Site` header check on state-changing routes, and reserve `SameSite=Strict` for elevated step-up actions (like billing changes or API key creation).
+| Cross-Site Request (from `evil.example` or `slack.com` to `app.example.com`) | `Strict` | `Lax` | `None; Secure` |
+| :--- | :--- | :--- | :--- |
+| Top-level link click (`<a href=".../tickets/42">`, `GET`) | Stripped | Sent | Sent |
+| Hidden form submission (`POST` / `PUT` / `DELETE`) | Stripped (401) | Stripped (401) | Sent |
+| Background `fetch()` / `XHR` (`GET` or `POST`) | Stripped (401) | Stripped (401) | Sent |
+| Embedded `<iframe>`, `<img>`, or `<script>` | Stripped | Stripped | Sent |
+
+- **`SameSite=Strict`** blocks cookies on *all* cross-site navigations. Clicking a link to `https://app.example.com/tickets/42` from Slack, Jira, or an email strips the cookie on the initial load and drops the user back on `/login`.
+- **`SameSite=Lax`** sends the cookie only on top-level safe navigations (`GET` links where the address bar changes), while stripping it on all cross-site state-changing requests (`POST`/`PUT`/`DELETE`) and background `fetch()` calls (returning `401 Unauthorized`).
+- **Two caveats to pair with `SameSite=Lax`:** Never mutate state on a `GET` endpoint (since top-level navigations attach the cookie), and keep a CSRF token or `Sec-Fetch-Site: same-origin` header check on mutating routes because sibling subdomains (like a compromised `blog.example.com`) still count as same-site. Reserve `SameSite=Strict` for elevated step-up actions (like billing changes or API key creation).
 
 ### Why the `__Host-` Cookie Prefix Matters
 

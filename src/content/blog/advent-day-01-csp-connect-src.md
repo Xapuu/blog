@@ -85,15 +85,22 @@ Below is a hardened Nginx configuration (Nginx 1.25.1+) that enforces a strict `
 server {
     listen 443 ssl;
     http2 on;
-    server_name hristov.dev;
+    server_name xapu.dev;
 
     # Strict Content Security Policy with explicit connect-src boundary
+    # Fallback for any unlisted fetch directive: allow same-origin resources only
     set $csp_default   "default-src 'self';";
+    # Allow JavaScript execution only from same-origin and the trusted A/B testing CDN
     set $csp_script    "script-src 'self' https://cdn.trusted-ab-test.example;";
+    # Allow stylesheets from same-origin and inline styles (replace 'unsafe-inline' with nonces if possible)
     set $csp_style     "style-src 'self' 'unsafe-inline';";
+    # Allow images only from same-origin and data: URIs (blocks image-beacon exfiltration)
     set $csp_img       "img-src 'self' data:;";
+    # Allow web fonts only from same-origin
     set $csp_font      "font-src 'self';";
+    # Restrict fetch(), XHR, sendBeacon(), WebSocket, and EventSource to same-origin and the vendor telemetry host
     set $csp_connect   "connect-src 'self' https://telemetry.trusted-ab-test.example;";
+    # Disable legacy plugins (object-src 'none'), lock <base> and form submissions to 'self', block framing, and force HTTPS
     set $csp_hardening "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;";
 
     # Roll out with Content-Security-Policy-Report-Only first, then switch to enforcing:
@@ -108,6 +115,19 @@ server {
 ```
 
 > **Nginx Gotcha:** If any nested `location` block defines its own `add_header` (such as `Cache-Control` for static assets), Nginx **stops inheriting server-level `add_header` directives** in that block. Repeat your CSP header inside those `location` blocks or move shared headers into an `include security-headers.conf;` snippet.
+
+### No Access to HTTP Headers? HTML `<meta>` Tag Fallback
+
+If you deploy to static hosting where you cannot set custom HTTP response headers (like GitHub Pages or a plain object-storage bucket), you can enforce `connect-src` and other fetch directives directly inside `<head>` as early as possible:
+
+```html
+<meta
+  http-equiv="Content-Security-Policy"
+  content="default-src 'self'; script-src 'self' https://cdn.trusted-ab-test.example; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://telemetry.trusted-ab-test.example; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;"
+/>
+```
+
+> **HTTP Header vs. `<meta>` Trade-Offs:** Always prefer an HTTP response header (Nginx, Cloudflare `_headers`, or `firebase.json`) when you have server or CDN control. Browsers ignore `frame-ancestors`, `report-uri`, and `sandbox` inside `<meta>` tags, and `<meta>` does not support `Content-Security-Policy-Report-Only` for safe staged rollouts.
 
 ---
 
@@ -144,6 +164,13 @@ Never use `connect-src https:` or `connect-src *` in production. Roll out change
 
 ## References
 
+### Documentation
 - [MDN: CSP `connect-src` Directive](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/connect-src)
 - [MDN: `Content-Security-Policy-Report-Only`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy-Report-Only)
 - [MDN: `X-DNS-Prefetch-Control`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-DNS-Prefetch-Control)
+
+### Real-World Incidents
+- [Report URI: World's Largest Brands Infected With Malware via Optimizely (Nov 2026)](https://blog.report-uri.com/worlds-largest-brands-infected-with-malware-via-optimizely/) — Malicious JavaScript injected into Optimizely project snippets across 178 organizations, served from an already-trusted CDN.
+- [LottieFiles: Resolution of Security Incident With `@lottiefiles/lottie-player` (Oct 2024)](https://lottiefiles.com/blog/inside-lottiefiles/resolution-of-security-incident-with-lottiefiles-lottie-player-package) — Compromised npm versions (`2.0.5`–`2.0.7`) pulled via public CDNs injecting Web3 wallet-draining pop-ups.
+- [Sansec Research: Polyfill.io Supply-Chain Attack (Jun 2024)](https://sansec.io/research/polyfill-supply-chain-attack) — Domain ownership change weaponizing `cdn.polyfill.io` across 100,000+ websites.
+- [BleepingComputer: British Airways Fell Victim to Card-Scraping Attack (Sep 2018)](https://www.bleepingcomputer.com/news/security/british-airways-fell-victim-to-card-scraping-attack/) — Magecart appended 22 lines to a self-hosted Modernizr script, exfiltrating payment card data via XHR to `baways.com`.

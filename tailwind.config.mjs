@@ -7,14 +7,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: '#0B0F17',
-        surface: '#111827',
-        'surface-hover': '#1A2333',
-        border: '#1F2937',
+        canvas: 'rgb(var(--color-canvas) / <alpha-value>)',
+        surface: 'rgb(var(--color-surface) / <alpha-value>)',
+        'surface-hover': 'rgb(var(--color-surface-hover) / <alpha-value>)',
+        border: 'rgb(var(--color-border) / <alpha-value>)',
         accent: {
-          DEFAULT: '#10B981',
-          hover: '#34D399',
-          muted: 'rgba(16, 185, 129, 0.12)',
+          DEFAULT: 'rgb(var(--color-accent) / <alpha-value>)',
+          hover: 'rgb(var(--color-accent-hover) / <alpha-value>)',
+          muted: 'var(--color-accent-muted)',
         },
       },
       fontFamily: {

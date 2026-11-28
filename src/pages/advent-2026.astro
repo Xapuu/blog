@@ -16,6 +16,9 @@ for (const post of allAdventPosts) {
   }
 }
 
+const zeroDayPost = postByDay.get(0) ?? null;
+const isZeroDayVisible = Boolean(zeroDayPost && isPostVisible(zeroDayPost));
+
 const days = Array.from({ length: 24 }, (_, idx) => {
   const dayNumber = idx + 1;
   const formattedDay = String(dayNumber).padStart(2, '0');
@@ -79,18 +82,18 @@ const progressPercentage = Math.round((publishedCount / 24) * 100);
       </div>
       {
         import.meta.env.DEV && (
-          <span class="rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1 font-mono text-xs font-medium text-amber-400">
+          <span class="rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1 font-mono text-xs font-medium text-amber-700 dark:text-amber-400">
             Dev Mode: All 24 Drafts Clickable
           </span>
         )
       }
     </div>
 
-    <h1 class="mt-4 text-3xl font-bold tracking-tight text-gray-100 sm:text-4xl">
+    <h1 class="mt-4 text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl">
       2026 DevSec Advent Calendar
     </h1>
 
-    <p class="mt-3 max-w-3xl text-base leading-relaxed text-gray-300">
+    <p class="mt-3 max-w-3xl text-base leading-relaxed text-gray-600 dark:text-gray-300">
       Twenty-four focused security briefs for frontend, Node.js, and DevOps engineers. Each door
       explores a concrete attack vector backed by real-world incidents &amp; advisories, why default
       configurations fail, and a production-ready fix you can verify and ship in minutes.
@@ -98,11 +101,11 @@ const progressPercentage = Math.round((publishedCount / 24) * 100);
 
     <!-- Progress Bar -->
     <div class="mt-6 max-w-md">
-      <div class="mb-1.5 flex items-center justify-between font-mono text-xs text-gray-400">
+      <div class="mb-1.5 flex items-center justify-between font-mono text-xs text-gray-600 dark:text-gray-400">
         <span>Series Progress</span>
         <span class="text-accent">{publishedCount} of 24 Days ({progressPercentage}%)</span>
       </div>
-      <div class="h-2 w-full overflow-hidden rounded-full bg-surface border border-border">
+      <div class="h-2 w-full overflow-hidden rounded-full border border-border bg-surface">
         <div
           class="h-full bg-accent transition-all"
           style={`width: ${Math.max(4, progressPercentage)}%`}
@@ -113,11 +116,52 @@ const progressPercentage = Math.round((publishedCount / 24) * 100);
 
   <div class="mt-10 space-y-12">
     {
+      isZeroDayVisible && zeroDayPost && (
+        <section aria-label="Day 00: Zero-Day Introduction">
+          <a
+            href={`/blog/${zeroDayPost.slug}`}
+            class="group block rounded-xl border border-emerald-500/40 bg-gradient-to-br from-surface via-surface to-emerald-50/70 p-6 transition-all hover:border-accent dark:to-emerald-950/30"
+          >
+            <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs">
+                  <span class="inline-flex items-center gap-1.5 rounded border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 font-semibold text-accent">
+                    <span class="h-1.5 w-1.5 rounded-full bg-accent" />
+                    Day 00 &bull; Zero-Day Intro
+                  </span>
+                  <span class="text-gray-600 dark:text-gray-400">{getReadingTime(zeroDayPost.body)}</span>
+                  <span aria-hidden="true" class="text-gray-400 dark:text-gray-600">&bull;</span>
+                  <time datetime={zeroDayPost.data.pubDate.toISOString()} class="text-gray-600 dark:text-gray-400">
+                    {formatDate(zeroDayPost.data.pubDate)}
+                  </time>
+                </div>
+
+                <h2 class="text-xl font-bold tracking-tight text-gray-900 transition-colors group-hover:text-accent dark:text-gray-100">
+                  {zeroDayPost.data.title}
+                </h2>
+
+                <p class="max-w-3xl text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+                  {zeroDayPost.data.description}
+                </p>
+              </div>
+
+              <div class="shrink-0">
+                <span class="inline-flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 font-mono text-xs font-semibold text-accent transition-colors group-hover:bg-accent group-hover:text-canvas">
+                  <span>Start Here</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </span>
+              </div>
+            </div>
+          </a>
+        </section>
+      )
+    }
+    {
       weeks.map((week) => (
         <section aria-label={week.title}>
           <div class="mb-5 border-l-2 border-accent pl-4">
-            <h2 class="text-xl font-bold tracking-tight text-gray-100">{week.title}</h2>
-            <p class="mt-1 text-sm text-gray-400">{week.subtitle}</p>
+            <h2 class="text-xl font-bold tracking-tight text-gray-900 dark:text-gray-100">{week.title}</h2>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{week.subtitle}</p>
           </div>
 
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -128,7 +172,7 @@ const progressPercentage = Math.round((publishedCount / 24) * 100);
                   class:list={[
                     'group relative flex flex-col justify-between rounded-xl border bg-surface p-5 transition-all hover:bg-surface-hover',
                     isDraftPreview
-                      ? 'border-amber-500/30 hover:border-amber-400'
+                      ? 'border-amber-500/40 hover:border-amber-500 dark:border-amber-500/30 dark:hover:border-amber-400'
                       : 'border-emerald-500/40 hover:border-accent',
                   ]}
                 >
@@ -138,32 +182,32 @@ const progressPercentage = Math.round((publishedCount / 24) * 100);
                         class:list={[
                           'inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-semibold',
                           isDraftPreview
-                            ? 'border-amber-500/40 bg-amber-500/10 text-amber-400'
+                            ? 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400'
                             : 'border-emerald-500/30 bg-emerald-500/10 text-accent',
                         ]}
                       >
                         <span
                           class:list={[
                             'h-1.5 w-1.5 rounded-full',
-                            isDraftPreview ? 'bg-amber-400' : 'bg-accent',
+                            isDraftPreview ? 'bg-amber-500 dark:bg-amber-400' : 'bg-accent',
                           ]}
                         />
                         Day {formattedDay} {isDraftPreview ? '(Draft)' : ''}
                       </span>
-                      <span class="text-gray-400">{getReadingTime(post.body)}</span>
+                      <span class="text-gray-600 dark:text-gray-400">{getReadingTime(post.body)}</span>
                     </div>
 
-                    <h3 class="mt-3.5 text-base font-semibold leading-snug text-gray-100 transition-colors group-hover:text-accent">
+                    <h3 class="mt-3.5 text-base font-semibold leading-snug text-gray-900 transition-colors group-hover:text-accent dark:text-gray-100">
                       {post.data.title}
                     </h3>
 
-                    <p class="mt-2 line-clamp-3 text-xs leading-relaxed text-gray-400">
+                    <p class="mt-2 line-clamp-3 text-xs leading-relaxed text-gray-600 dark:text-gray-400">
                       {post.data.description}
                     </p>
                   </div>
 
                   <div class="mt-5 flex items-center justify-between border-t border-border pt-3 font-mono text-xs">
-                    <time datetime={post.data.pubDate.toISOString()} class="text-gray-400">
+                    <time datetime={post.data.pubDate.toISOString()} class="text-gray-600 dark:text-gray-400">
                       {formatDate(post.data.pubDate)}
                     </time>
                     <span class="font-medium text-accent transition-transform group-hover:translate-x-0.5">
@@ -174,11 +218,11 @@ const progressPercentage = Math.round((publishedCount / 24) * 100);
               ) : (
                 <div
                   aria-disabled="true"
-                  class="flex flex-col justify-between rounded-xl border border-border/70 bg-surface/40 p-5 opacity-70"
+                  class="flex flex-col justify-between rounded-xl border border-border/70 bg-surface/40 p-5 opacity-75 dark:opacity-70"
                 >
                   <div>
                     <div class="flex items-center justify-between gap-2 font-mono text-xs">
-                      <span class="inline-flex items-center gap-1.5 rounded border border-border bg-canvas px-2 py-0.5 text-gray-400">
+                      <span class="inline-flex items-center gap-1.5 rounded border border-border bg-canvas px-2 py-0.5 text-gray-600 dark:text-gray-400">
                         Day {formattedDay}
                       </span>
                       <span class="inline-flex items-center gap-1 text-gray-500">
@@ -197,7 +241,7 @@ const progressPercentage = Math.round((publishedCount / 24) * 100);
                       </span>
                     </div>
 
-                    <h3 class="mt-3.5 text-sm font-semibold leading-snug text-gray-300">
+                    <h3 class="mt-3.5 text-sm font-semibold leading-snug text-gray-700 dark:text-gray-300">
                       {post ? post.data.title : `Dec ${formattedDay}, 2026 — Coming Soon`}
                     </h3>
 

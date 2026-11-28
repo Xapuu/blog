@@ -32,6 +32,7 @@ jobs:
       - name: Typecheck & Build Static Site
         env:
           ENFORCE_PUBDATE_GATE: 'true'
+          PUBLIC_GA_MEASUREMENT_ID: ${{ vars.PUBLIC_GA_MEASUREMENT_ID }}
         run: npm run build
 
       # Tip (Day 11): Migrate FIREBASE_SERVICE_ACCOUNT to GCP Workload Identity Federation (OIDC)
