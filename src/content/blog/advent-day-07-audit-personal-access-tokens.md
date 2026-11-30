@@ -2,6 +2,7 @@
 title: "Audit Your Forgotten GitHub & GitLab PATs"
 description: "Revoke personal access tokens created 'temporarily' two years ago. Replace classic broad-scope PATs with fine-grained, repository-scoped tokens with mandatory expiration dates."
 pubDate: 2026-12-07
+updatedDate: 2026-11-29
 tags: ["security", "git", "credentials", "devsecops"]
 series: "advent-2026"
 adventDay: 7
@@ -9,7 +10,7 @@ draft: true
 socialSummary: |
   Be honest: how many active GitHub PATs, old API keys, or "temporary" test credentials are sitting forgotten in your account or side projects right now?
 
-  In Nov 2026, Cursor's post-mortem showed how a stolen vendor storage key exposed 2025 traces containing unredacted tokens, letting attackers pivot straight into internal SaaS tools.
+  In Nov 2026 alone, compromised GitHub credentials hit SAP, 1Password, and Cursor's supply chain: turning a single developer identity or old token into private repo access, CI/CD pivots, and emergency key rotations.
 
   Day 07/24 of the 2026 DevSec Advent Calendar: auditing forgotten PATs and enforcing short-lived, repo-scoped tokens.
 ---
@@ -18,7 +19,12 @@ Be honest: how many active GitHub Personal Access Tokens (PATs), GitLab access t
 
 For years, the fastest way to unblock a CLI tool, local script, or CI job was generating a **Classic GitHub PAT** with the `repo` checkbox ticked and expiration set to *"No expiration"*. Most developers create them in 30 seconds and never look at them again.
 
-> **Real-World Receipt (Oct–Nov 2026):** In its November 13, 2026 security post-mortem, **Cursor** detailed how attackers breached model provider **Fireworks AI**, stole a read-only storage key Cursor had issued to Fireworks, and pulled historical 2025 coding-agent traces (from sessions with Privacy Mode off). Unredacted API credentials sitting inside those 2025 traces enabled lateral movement into Cursor's internal SaaS tools and ultimately the injection of trojanized `anthropic.claude-code` (`2.1.312` and `2.1.313`) builds into the Cursor extension marketplace cache for ~11 hours on October 29, 2026. The lesson hits twice: stop leaking secrets into prompts and logs ([Day 10](/blog/advent-day-10-secrets-in-docs-and-prompts)), and make sure a token from last year is already dead today.
+> **Real-World Receipts (Oct–Nov 2026):**
+> - **SAP GitHub breach ("Project Granite", late Nov 2026):** Attackers leveraged stolen employee authentication tokens to enter SAP's GitHub development environment, where they reportedly copied and modified proprietary source code. SAP confirmed investigating suspicious activity and enacted emergency containment: locking down GitHub access, pausing automated build pipelines, and rotating code-signing keys (while reporting no evidence of unauthorized customer data access or tainted downstream updates).
+> - **1Password employee GitHub compromise (Nov 19, 2026):** An attacker hijacked a single employee's corporate GitHub account, read private repositories, reached CI/CD pipelines holding infrastructure secrets, and pushed malicious code into backend services to download administrative user metadata (customer password vaults, master passwords, and Secret Keys remained encrypted and untouched, yet one compromised GitHub identity still forced full CI/CD secret rotation and GitHub hardening).
+> - **Cursor / Fireworks AI post-mortem (Nov 13, 2026):** Attackers breached model provider **Fireworks AI**, stole a read-only storage key Cursor had issued to Fireworks, and pulled historical 2025 coding-agent traces (from sessions with Privacy Mode off). Unredacted API credentials sitting inside those 2025 traces enabled lateral movement into Cursor's internal SaaS tools and ultimately the injection of trojanized `anthropic.claude-code` (`2.1.312` and `2.1.313`) builds into the Cursor extension marketplace cache for ~11 hours on October 29, 2026.
+>
+> The lesson hits twice: stop leaking secrets into prompts and logs ([Day 10](/blog/advent-day-10-secrets-in-docs-and-prompts)), and make sure a single stolen or forgotten GitHub/GitLab token cannot reach every repository and CI pipeline in your organization.
 
 ---
 
@@ -109,5 +115,7 @@ A leaked log, prompt trace, or old laptop from last year should never contain a 
 - [GitHub Docs: Managing Your Personal Access Tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
 - [GitLab Docs: Personal Access Tokens](https://docs.gitlab.com/user/profile/personal_access_tokens/)
 
-### Real-World Incident
+### Real-World Incidents
+- [SOCRadar: SAP Security Incident — GitHub Tokens & Source Code Exposure (Nov 2026)](https://socradar.io/blog/sap-security-incident-github-tokens-source-code/) — Breakdown of the late-November 2026 "Project Granite" intrusion where stolen employee authentication tokens enabled access to SAP's GitHub repositories, triggering emergency GitHub restrictions, pipeline pauses, and code-signing key rotation.
+- [SOCRadar: 1Password Breach via Compromised Employee GitHub Account (Nov 2026)](https://socradar.io/blog/1password-breach-employee-github-account/) — Coverage of the November 19, 2026 incident where a compromised corporate GitHub account allowed private repository access, malicious backend pushes, and CI/CD secret exposure (while customer vaults stayed encrypted and untouched).
 - [Cursor Blog: An Update on Our Recent Security Incident (Nov 13, 2026)](https://cursor.com/blog/security-incident-update) — Post-mortem detailing how a stolen Fireworks AI vendor key exposed 2025 non-Privacy Mode agent traces containing unredacted API credentials, enabling lateral movement into internal SaaS tools and the October 29, 2026 marketplace cache poisoning.

@@ -27,6 +27,8 @@ const ogImageURL = new URL(ogImage, Astro.site);
 const fullTitle = title.includes('Hristiyan Hristov')
   ? title
   : `${title} — Hristiyan Hristov`;
+
+const buildTime = new Date().toISOString();
 ---
 
 <!doctype html>
@@ -50,6 +52,7 @@ const fullTitle = title.includes('Hristiyan Hristov')
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
+    <Fragment set:html={`<!-- Built at: ${buildTime} -->`} />
 
     <title>{fullTitle}</title>
     <meta name="description" content={description} />

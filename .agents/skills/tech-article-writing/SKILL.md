@@ -56,13 +56,14 @@ A workflow for drafting high-signal technical security and software engineering 
 
 ### Long-Form Blog Post (Markdown)
 
-When writing for this Astro blog (`src/content/blog/*.md`), include valid YAML frontmatter matching `src/content/config.ts`:
+When writing or updating an article for this Astro blog (`src/content/blog/*.md`), include valid YAML frontmatter matching `src/content/config.ts`, **always including `updatedDate`** (the last edit date, rendered as `Updated <date>` in `BlogPostLayout.astro`):
 
 ```yaml
 ---
 title: "..."
 description: "..."
 pubDate: 2026-12-01
+updatedDate: 2026-12-01
 tags: ["security", "frontend"]
 series: "general" # or "advent-2026"
 adventDay: 1      # optional, 1-24 when series is "advent-2026"
@@ -71,6 +72,11 @@ socialSummary: |
   Punchy 2-4 sentence X/LinkedIn summary without embedded URLs.
 ---
 ```
+
+**Last Edit Date Policy (`updatedDate`):**
+- Every blog article MUST have an `updatedDate` (`YYYY-MM-DD`) in its YAML frontmatter.
+- On initial creation, set `updatedDate` to the current date (or `pubDate` for newly drafted scheduled posts).
+- Whenever an article is expanded (new code samples, recipes, incidents, or fixes) or revised, bump `updatedDate` to the current local date (`YYYY-MM-DD`) while keeping `pubDate` unchanged so the original publish/Advent schedule stays intact.
 
 Structure the Markdown body with:
 - High-signal opening hook and real-world impact/receipt.
@@ -86,6 +92,7 @@ Before finishing any draft, verify:
 - [ ] **No link throttling:** Zero outbound URLs appear in LinkedIn/X post bodies or `socialSummary`.
 - [ ] **Voice check:** Minimal or zero em-dashes/en-dashes; hooks sound like a working team lead, not a press release.
 - [ ] **Remediation check:** Snippets avoid known pitfalls (e.g., `curl -fsSL`, pinned SHAs, no DNS-rebinding TOCTOU, no `:latest` tags).
+- [ ] **Last edit date (blog posts only):** `updatedDate` (`YYYY-MM-DD`) is present in frontmatter and updated to today's date whenever the article is created, revised, or expanded (leaving `pubDate` unchanged).
 - [ ] **Astro build check (blog posts only):** Run `npm run check` and confirm zero schema, frontmatter, or TypeScript errors.
 
 ## Gotchas

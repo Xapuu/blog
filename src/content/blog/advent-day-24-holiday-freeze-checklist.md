@@ -14,11 +14,11 @@ socialSummary: |
   Day 24/24: wrapping up the 2026 DevSec Advent Calendar. Happy Holidays!
 ---
 
-We have reached **Day 24** of the **2026 DevSec Advent Calendar**!
+We have reached **Day 24** of the **2026 DevSec Advent Calendar**.
 
-Attackers love late December for a simple operational reason: engineering teams enact code freezes, half the staff is offline, and alert fatigue is at an all-time high.
+Attackers love late December for a simple operational reason: engineering teams lock down code freezes, half the staff is offline, and alert fatigue is at its yearly peak.
 
-> **Real-World Receipt:** Some of the most disruptive supply-chain and infrastructure incidents in recent history (from **Log4Shell**, `CVE-2021-44228`, landing in mid-December to recurring holiday ransomware waves) were deliberately timed to strike when engineering teams are thinly staffed and break-glass runbooks have not been tested.
+> **Real-World Receipt:** Some of the most disruptive supply-chain and infrastructure incidents on record (from **Log4Shell**, `CVE-2021-44228`, landing in mid-December to recurring holiday ransomware waves) hit right when engineering teams are thinly staffed and break-glass runbooks have never been rehearsed.
 
 Before you close your laptop for the holidays, run through this **5-minute pre-freeze security checklist** with your team.
 
@@ -27,22 +27,22 @@ Before you close your laptop for the holidays, run through this **5-minute pre-f
 ## The 5-Minute Holiday Freeze Checklist
 
 ### 1. Revoke "Temporary" Debug Flags & Firewall Exceptions
-- [ ] Verify no production security groups or VPC firewall rules have temporary `0.0.0.0/0` rules opened during a recent debugging session (especially ports `22`, `5432`, `6379`, `1521`; see [Day 20](/blog/advent-day-20-firewall-database-ports)).
-- [ ] Confirm verbose debug logging (which might log raw request headers, cookies, or tokens) is disabled in production.
+- [ ] Verify no production security groups or VPC firewall rules still have temporary `0.0.0.0/0` rules left open from Q4 debugging (especially ports `22`, `5432`, `6379`, `1521`; see [Day 20](/blog/advent-day-20-firewall-database-ports)).
+- [ ] Confirm verbose debug logging (which can log raw `Authorization` headers, cookies, or tokens) is turned off in production.
 
 ### 2. Audit Token Expirations & Revoke Unused Credentials
-- [ ] Check that no critical TLS certificates, Apple/Google push notification keys, or OAuth client secrets are scheduled to expire between Dec 24 and Jan 5 while the team is away.
+- [ ] Check that no critical TLS certificates, Apple/Google push notification keys, or OAuth client secrets are set to expire between Dec 24 and Jan 5 while the team is away.
 - [ ] Revoke any temporary Personal Access Tokens (PATs) or staging API keys minted during Q4 sprints ([Day 07](/blog/advent-day-07-audit-personal-access-tokens)).
 
 ### 3. Verify Alert Routing & Break-Glass Runbooks
-- [ ] Ensure high-severity alerts (WAF spikes, CSP violation surges, cloud billing anomalies, and critical CVE alerts matching your lockfiles; see [Day 18](/blog/advent-day-18-automate-cve-triage)) route to an active, monitored on-call channel rather than an individual engineer's muted inbox.
-- [ ] Confirm the on-call engineer has documented break-glass instructions to:
+- [ ] Confirm high-severity alerts (WAF spikes, CSP violation surges, cloud billing anomalies, and critical CVE alerts matching your lockfiles; see [Day 18](/blog/advent-day-18-automate-cve-triage)) route to an active, monitored on-call channel rather than one engineer's muted inbox.
+- [ ] Confirm the on-call engineer has clear break-glass steps to:
   1. Roll back a deployment or pin a Docker image digest ([Day 16](/blog/advent-day-16-pin-docker-digests)).
-  2. Strip or disable a compromised third-party `<script>` tag via CDN/CSP headers in under 5 minutes ([Day 01](/blog/advent-day-01-csp-connect-src) and [Day 02](/blog/advent-day-02-isolate-sensitive-routes)).
+  2. Disable a compromised third-party `<script>` tag via CDN/CSP headers in under 5 minutes ([Day 01](/blog/advent-day-01-csp-connect-src) and [Day 02](/blog/advent-day-02-isolate-sensitive-routes)).
   3. Rotate compromised API keys or database credentials.
 
 ### 4. Verify Backups Are Isolated and Restorable
-- [ ] Confirm automated database snapshots (`pg_dump` / RDS / Cloud SQL) are succeeding daily, are stored with immutable retention (protected against deletion by the runtime AWS/GCP account), and have been restore-tested recently.
+- [ ] Confirm automated database snapshots (`pg_dump` / RDS / Cloud SQL) are succeeding daily, are stored with immutable retention (protected against deletion by the runtime AWS/GCP role), and have actually been restore-tested recently.
 
 ---
 
@@ -51,10 +51,10 @@ Before you close your laptop for the holidays, run through this **5-minute pre-f
 Run a quick production header and TLS certificate expiration sanity check before signing off:
 
 ```bash
-# 1. Verify production security headers
-curl -sI https://xapu.dev | grep -iE 'content-security-policy|x-frame-options|x-content-type-options|referrer-policy'
+# 1. Verify production security headers (CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy)
+curl -sI https://xapu.dev | grep -iE 'content-security-policy|strict-transport-security|x-frame-options|x-content-type-options|referrer-policy'
 
-# 2. Check TLS certificate expiration date (make sure it doesn't expire over the break!)
+# 2. Check TLS certificate expiration dates (confirm renewal won't fail over the holiday break)
 echo | openssl s_client -servername xapu.dev -connect xapu.dev:443 2>/dev/null \
   | openssl x509 -noout -dates
 ```
@@ -62,6 +62,8 @@ echo | openssl s_client -servername xapu.dev -connect xapu.dev:443 2>/dev/null \
 ---
 
 ## The Complete 2026 DevSec Advent Index (Bookmarkable Hub)
+
+- [Day 00 (Zero-Day): Why I Built a 24-Day DevSec Advent Calendar](/blog/advent-day-00-zero-day-intro)
 
 ### Week 1: Frontend & Browser Traps
 - [Day 01: CSP `connect-src` Isn't Optional](/blog/advent-day-01-csp-connect-src)
@@ -95,7 +97,7 @@ echo | openssl s_client -servername xapu.dev -connect xapu.dev:443 2>/dev/null \
 - [Day 23: Never Trust Client-Side RBAC Alone (IDOR Prevention)](/blog/advent-day-23-server-side-rbac-idor)
 - **Day 24: The 5-Minute Holiday Freeze Security Checklist** *(you are here)*
 
-Happy Holidays, and here is to shipping fast, resilient, and secure software in 2027!
+Happy Holidays, and here is to shipping fast, resilient, and secure software in 2027.
 
 ---
 
