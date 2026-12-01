@@ -5,7 +5,7 @@ pubDate: 2026-12-20
 tags: ["security", "database", "networking", "ops"]
 series: "advent-2026"
 adventDay: 20
-draft: true
+draft: false
 socialSummary: |
   Oracle really looked at PostgreSQL dropping 52 CVEs (including a pre-auth spinlock DoS) and said: "Hold my database." Then it dropped 655 patches peaking at CVSS 9.9.
 

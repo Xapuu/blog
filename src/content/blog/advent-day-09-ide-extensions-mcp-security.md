@@ -5,7 +5,7 @@ pubDate: 2026-12-09
 tags: ["security", "ai", "supply-chain", "tooling"]
 series: "advent-2026"
 adventDay: 9
-draft: true
+draft: false
 socialSummary: |
   You wouldn't run `npx -y random-package@latest` on your production server every morning. Yet thousands of developers have that exact pattern inside their local `mcp.json` and IDE extension configs.
 

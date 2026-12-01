@@ -4,9 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Daily 06:00 UTC (08:00 Sofia time) cron in December to unlock scheduled Advent posts automatically
+  # Daily 09:20 UTC (11:20 Sofia time) cron in December (Days 1-24) to unlock scheduled Advent posts automatically
   schedule:
-    - cron: '0 6 * 12 *'
+    - cron: '20 9 1-24 12 *'
 
 permissions:
   contents: read

@@ -5,7 +5,7 @@ pubDate: 2026-12-22
 tags: ["security", "docker", "chromium", "backend"]
 series: "advent-2026"
 adventDay: 22
-draft: true
+draft: false
 socialSummary: |
   You updated Chrome on your laptop after Nov 2026's actively exploited Chromium zero-day (CVE-2026-125350).
 

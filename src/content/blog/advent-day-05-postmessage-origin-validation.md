@@ -5,7 +5,7 @@ pubDate: 2026-12-05
 tags: ["security", "javascript", "dom-xss"]
 series: "advent-2026"
 adventDay: 5
-draft: true
+draft: false
 socialSummary: |
   Grep your frontend repo for `addEventListener('message'`.
 

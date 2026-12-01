@@ -5,7 +5,7 @@ pubDate: 2026-12-16
 tags: ["security", "docker", "containers", "supply-chain"]
 series: "advent-2026"
 adventDay: 16
-draft: true
+draft: false
 socialSummary: |
   Docker tags like `node:22-alpine` or `v1.4.0` are mutable pointers, not cryptographic locks.
 

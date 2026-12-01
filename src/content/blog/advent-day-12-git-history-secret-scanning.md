@@ -5,7 +5,7 @@ pubDate: 2026-12-12
 tags: ["security", "git", "ci-cd"]
 series: "advent-2026"
 adventDay: 12
-draft: true
+draft: false
 socialSummary: |
   Pushing a commit titled "fix: remove accidentally committed API key" does NOT delete the key. It actually highlights the exact commit hash for attackers scanning `git log -p`.
 

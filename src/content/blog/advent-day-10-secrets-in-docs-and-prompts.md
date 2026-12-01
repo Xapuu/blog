@@ -6,7 +6,7 @@ updatedDate: 2026-11-29
 tags: ["security", "secrets-management", "ai"]
 series: "advent-2026"
 adventDay: 10
-draft: true
+draft: false
 socialSummary: |
   Attackers don't need to zero-day your secrets manager when your onboarding doc, Slack history, Jira tickets, and AI chat logs contain copy-pasted `.env` files.
 

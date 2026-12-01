@@ -5,7 +5,7 @@ pubDate: 2026-12-21
 tags: ["security", "backend", "nodejs", "ssrf"]
 series: "advent-2026"
 adventDay: 21
-draft: true
+draft: false
 socialSummary: |
   Any backend endpoint that fetches a user-supplied URL (webhooks, link previews, avatar imports) is one unvalidated `fetch()` away from exposing cloud metadata (`169.254.169.254`) or internal services.
 

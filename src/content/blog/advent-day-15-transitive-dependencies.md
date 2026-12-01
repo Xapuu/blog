@@ -5,7 +5,7 @@ pubDate: 2026-12-15
 tags: ["security", "npm", "vulnerabilities"]
 series: "advent-2026"
 adventDay: 15
-draft: true
+draft: false
 socialSummary: |
   Your top-level `package.json` is less than 10% of your actual dependency tree.
 

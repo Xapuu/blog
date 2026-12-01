@@ -6,7 +6,7 @@ updatedDate: 2026-11-29
 tags: ["security", "nodejs", "npm", "supply-chain"]
 series: "advent-2026"
 adventDay: 14
-draft: true
+draft: false
 socialSummary: |
   Out of 450 packages in a typical `node_modules` folder, maybe 2 (`esbuild`, `sharp`) actually need a `postinstall` script.
 

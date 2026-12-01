@@ -5,7 +5,7 @@ pubDate: 2026-12-17
 tags: ["security", "docker", "nodejs", "hardening"]
 series: "advent-2026"
 adventDay: 17
-draft: true
+draft: false
 socialSummary: |
   If your Dockerfile doesn't have a `USER` instruction before `CMD`, your Node.js app is running as `UID 0 (root)`.
 

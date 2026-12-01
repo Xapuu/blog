@@ -5,7 +5,7 @@ pubDate: 2026-12-06
 tags: ["security", "frontend", "supply-chain"]
 series: "advent-2026"
 adventDay: 6
-draft: true
+draft: false
 socialSummary: |
   Since browsers partitioned HTTP caches by top-level origin, loading JS from public CDNs doesn't even give you shared cache hits anymore. It just adds a supply-chain failure point.
 

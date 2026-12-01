@@ -5,7 +5,7 @@ pubDate: 2026-12-03
 tags: ["security", "vite", "docker", "frontend"]
 series: "advent-2026"
 adventDay: 3
-draft: true
+draft: false
 socialSummary: |
   Don't forget why every bundler warns against exposing dev servers to the network.
 

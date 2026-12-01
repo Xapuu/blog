@@ -24,7 +24,7 @@ const days = Array.from({ length: 24 }, (_, idx) => {
   const formattedDay = String(dayNumber).padStart(2, '0');
   const post = postByDay.get(dayNumber) ?? null;
   const isUnlocked = Boolean(post && isPostVisible(post));
-  const isDraftPreview = Boolean(post && post.data.draft && import.meta.env.DEV);
+  const isDraftPreview = Boolean(post && !isPostPublished(post) && import.meta.env.DEV);
   return {
     dayNumber,
     formattedDay,
@@ -192,7 +192,7 @@ const progressPercentage = Math.round((publishedCount / 24) * 100);
                             isDraftPreview ? 'bg-amber-500 dark:bg-amber-400' : 'bg-accent',
                           ]}
                         />
-                        Day {formattedDay} {isDraftPreview ? '(Draft)' : ''}
+                        Day {formattedDay} {isDraftPreview ? (post.data.draft ? '(Draft)' : '(Scheduled)') : ''}
                       </span>
                       <span class="text-gray-600 dark:text-gray-400">{getReadingTime(post.body)}</span>
                     </div>

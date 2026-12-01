@@ -6,7 +6,7 @@ updatedDate: 2026-11-29
 tags: ["security", "git", "credentials", "devsecops"]
 series: "advent-2026"
 adventDay: 7
-draft: true
+draft: false
 socialSummary: |
   Be honest: how many active GitHub PATs, old API keys, or "temporary" test credentials are sitting forgotten in your account or side projects right now?
 

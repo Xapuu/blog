@@ -5,7 +5,7 @@ pubDate: 2026-12-23
 tags: ["security", "api", "angular", "nestjs"]
 series: "advent-2026"
 adventDay: 23
-draft: true
+draft: false
 socialSummary: |
   Hiding a "Delete" button in Angular or adding a frontend route guard is UX, not security.
 

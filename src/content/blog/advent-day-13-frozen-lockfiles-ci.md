@@ -6,7 +6,7 @@ updatedDate: 2026-11-29
 tags: ["security", "npm", "ci-cd", "supply-chain"]
 series: "advent-2026"
 adventDay: 13
-draft: true
+draft: false
 socialSummary: |
   If your Dockerfile or CI pipeline runs `npm install` instead of `npm ci`, your production build isn't deterministic.
 

@@ -6,7 +6,7 @@ updatedDate: 2026-11-29
 tags: ["security", "ci-cd", "cloud", "devsecops"]
 series: "advent-2026"
 adventDay: 11
-draft: true
+draft: false
 socialSummary: |
   Still storing static `AWS_SECRET_ACCESS_KEY` or `GCP_SA_KEY` JSON blobs inside GitHub Actions or GitLab CI variables?
 

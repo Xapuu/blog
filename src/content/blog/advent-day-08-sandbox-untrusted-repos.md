@@ -5,7 +5,7 @@ pubDate: 2026-12-08
 tags: ["security", "social-engineering", "containers"]
 series: "advent-2026"
 adventDay: 8
-draft: true
+draft: false
 socialSummary: |
   Fake recruiter "take-home coding assignments" and trojanized GitHub PoCs remain the #1 social-engineering vector targeting software engineers in 2026.
 

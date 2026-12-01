@@ -5,7 +5,7 @@ pubDate: 2026-12-02
 tags: ["security", "frontend", "architecture"]
 series: "advent-2026"
 adventDay: 2
-draft: true
+draft: false
 socialSummary: |
   Does your heatmap recorder, chat widget, or A/B testing script run on /login, /checkout, and /billing?
 

@@ -5,7 +5,7 @@ pubDate: 2026-12-19
 tags: ["security", "postgresql", "database", "backend"]
 series: "advent-2026"
 adventDay: 19
-draft: true
+draft: false
 socialSummary: |
   Does your live production API connect to PostgreSQL using the same database user that runs `CREATE TABLE` and `DROP TABLE` migrations?
 

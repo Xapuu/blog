@@ -5,7 +5,7 @@ pubDate: 2026-12-04
 tags: ["security", "auth", "frontend", "cookies"]
 series: "advent-2026"
 adventDay: 4
-draft: true
+draft: false
 socialSummary: |
   `JSON.stringify(localStorage)` is the first line of code in almost every client-side supply-chain payload.
 

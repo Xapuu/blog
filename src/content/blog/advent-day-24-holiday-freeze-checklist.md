@@ -5,7 +5,7 @@ pubDate: 2026-12-24
 tags: ["security", "devsecops", "checklist"]
 series: "advent-2026"
 adventDay: 24
-draft: true
+draft: false
 socialSummary: |
   Attackers love late December: code freezes are up, half the team is offline, and nobody wants to look at alerts.
 

@@ -9,7 +9,7 @@ export function isPostPublished(post: CollectionEntry<'blog'>): boolean {
     return false;
   }
   const enforceDateGate =
-    typeof process !== 'undefined' && process.env?.ENFORCE_PUBDATE_GATE === 'true';
+    typeof process === 'undefined' || process.env?.ENFORCE_PUBDATE_GATE !== 'false';
   if (enforceDateGate && post.data.adventDay !== 0 && post.data.adventDay !== 1) {
     return post.data.pubDate.valueOf() <= Date.now();
   }
@@ -18,11 +18,10 @@ export function isPostPublished(post: CollectionEntry<'blog'>): boolean {
 
 /**
  * Determines whether a blog post should be visible in listings and static routes.
- * - In local dev (`import.meta.env.DEV === true`), all posts (including `draft: true`)
- *   are visible so you can preview and proofread every Advent article locally.
- * - In production builds, `draft: true` posts are excluded.
- * - If `ENFORCE_PUBDATE_GATE=true` is set in CI, non-draft posts with a future `pubDate`
- *   (except Day 01 seed) remain locked until their scheduled date arrives.
+ * - In local dev (`import.meta.env.DEV === true`), all posts (including `draft: true`
+ *   and future scheduled posts) are visible so you can preview and proofread locally.
+ * - In production builds, `draft: true` posts are excluded and posts with a future `pubDate`
+ *   remain locked until their scheduled date arrives (unless `ENFORCE_PUBDATE_GATE=false`).
  */
 export function isPostVisible(post: CollectionEntry<'blog'>): boolean {
   if (import.meta.env.DEV) {
